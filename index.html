@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>L'impostore</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Il gioco dell'impostore da fare con un solo telefono: parola segreta, spia, impostore e votazione.">
+<meta property="og:title" content="L'impostore">
+<meta property="og:description" content="Una parola segreta per tutti. La spia ne ha una simile, l'impostore non ne ha.">
+<meta name="theme-color" content="#f2553a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b1039" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="L'impostore">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-180.png">
+<style>
+@font-face{font-family:"Bowlby One";src:url(titoli.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(testo.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f2553a,#2b1039);--ink:light-dark(#22092e,#fff1e4);--card:light-dark(#fff1e4,#43205a);--cink:light-dark(#22092e,#fff1e4);--line:light-dark(#22092e33,#fff1e433);--sun:#ffd03b;--dark:#22092e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(38px,11vw,52px)}h2{font-size:32px}h3{font-size:19px;font-weight:800;margin:0 0 10px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:800;background:var(--card);color:var(--cink);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--sun);color:var(--dark);width:100%;min-height:60px;font-size:19px}
+button.link{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+main{max-width:1000px;min-height:100%;margin:auto;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.play{max-width:540px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:18px}
+.play .go{margin-top:auto}.play .go~button{margin-top:-8px}
+.c{text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{display:grid;gap:8px}.crowd{display:flex;margin:0 -16px;padding-inline:8px;border-bottom:6px solid var(--dark);overflow:hidden;align-items:end}.crowd svg{flex:1;margin-inline:-3%}
+.panel{background:var(--card);color:var(--cink);border-radius:22px;padding:18px}
+.set{display:grid;gap:14px;align-items:start}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row>:first-child{flex:1}.row small{display:block;font-size:14px;line-height:1.3}
+.pl{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-bottom:8px}
+input[type=text],textarea{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;padding:10px 12px;font-size:17px}
+.panel button{background:var(--dark);color:#fff1e4}.panel .x{padding:0;width:44px;min-height:44px;background:none;color:inherit;font-size:22px}
+.num{display:flex;align-items:center;gap:6px}.num button{width:44px;min-height:44px;padding:0;font-size:22px}.num b{width:28px;text-align:center;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.panel .chips button,.panel .seg button{min-height:44px;padding:8px 14px;background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line);font-weight:700}
+.panel .chips [aria-pressed=true],.panel .seg [aria-pressed=true]{background:var(--sun);color:var(--dark);box-shadow:none}
+.seg{display:flex;gap:6px}.seg button{padding:8px 12px}
+.opt{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+@media(min-width:760px){.set{grid-template-columns:1fr 1fr}.crowd{margin:0}}
+#carta{position:relative;width:min(100%,340px);aspect-ratio:3/4;max-height:54vh;margin:0 auto;border-radius:28px;background:var(--dark);color:#fff1e4;border:8px solid #fff1e4;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 10px 0 #22092e66}
+#carta svg{width:min(58%,24vh);pointer-events:none}#carta.on{background:#fff1e4;color:#22092e}#carta .big{font-size:clamp(28px,9vw,40px);text-align:center}
+.who{width:min(62%,230px);margin:0 auto}
+.seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;list-style:none;padding:0;margin:0;font-weight:700;font-size:15px}.seq li{padding:5px 12px;border-radius:99px;box-shadow:inset 0 0 0 2px currentColor}.seq .done{opacity:.6;text-decoration:line-through}.seq .now{background:var(--sun);color:var(--dark);box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}.grid button{padding:8px 6px 10px;font-size:15px;line-height:1.2;overflow-wrap:anywhere;overflow:hidden}.grid svg{width:74%;margin:0 auto 6px}.grid [aria-pressed=true]{background:var(--sun);color:var(--dark)}
+.time{font-size:44px;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:7em 1fr 1.5em;gap:8px;align-items:center;font-weight:700;margin-top:8px;overflow-wrap:anywhere}.bar i{display:block;height:18px;border-radius:6px;background:var(--sun)}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:10px}.words div{border-radius:18px;padding:14px;background:var(--sun);color:var(--dark)}.words div+div{background:var(--dark);color:#fff1e4}.words b{display:block;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+.res{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.res small{display:block;font-size:14px}.res b{overflow-wrap:anywhere}
+dialog{border:0;border-radius:22px;padding:22px;max-width:min(520px,calc(100vw - 32px));max-height:86vh;overflow:auto;background:var(--card);color:var(--cink)}dialog::backdrop{background:#22092ecc}dialog h2{font-size:26px;margin-bottom:12px}dialog p{margin-bottom:10px}dialog button{width:100%;margin-top:8px;background:var(--dark);color:#fff1e4}dialog button.go{background:var(--sun);color:var(--dark)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+{
+/* Coppie [parola, parola simile]: chi riceve quale delle due si decide a sorte. */
+const P=s=>s.split(';').map(x=>x.trim().split('/'));
+const WORDS={
+'Cibo':P('Pizza/Calzone;Carbonara/Amatriciana;Gelato/Granita;Cornetto/Brioche;Caffè/Cappuccino;Mozzarella/Burrata;Lasagna/Parmigiana;Hamburger/Hot dog;Sushi/Sashimi;Patatine/Popcorn;Nutella/Marmellata;Tiramisù/Cheesecake;Arancino/Supplì;Miele/Zucchero;Anguria/Melone;Arancia/Mandarino;Limone/Lime;Maionese/Ketchup;Piadina/Kebab;Gnocchi/Ravioli;Risotto/Paella;Cioccolato/Caramello;Pesto/Ragù;Prosciutto/Mortadella;Babà/Sfogliatella;Zucchina/Cetriolo;Fragola/Ciliegia;Frittata/Uovo sodo;Pancake/Crêpe;Tè/Camomilla'),
+'Serate':P('Birra/Vino;Spritz/Negroni;Discoteca/Concerto;Shot/Cocktail;Prosecco/Champagne;Festa di laurea/Diciottesimo;Karaoke/Talent show;Dopo sbornia/Influenza;Primo appuntamento/Colloquio di lavoro;Ex/Migliore amico;Buttafuori/Poliziotto;DJ/Cantante;Taxi/Autostop;Tinder/Instagram;Bacio/Abbraccio;Gin tonic/Vodka lemon;Pub/Ristorante;Beer pong/Ping pong;Obbligo o verità/Gioco della bottiglia;Falò/Grigliata;Tequila/Rum;Messaggio vocale/Telefonata;Friendzone/Due di picche;Matrimonio/Battesimo'),
+'Oggetti':P('Sedia/Sgabello;Divano/Letto;Forchetta/Cucchiaio;Ombrello/Impermeabile;Orologio/Sveglia;Specchio/Finestra;Penna/Matita;Zaino/Valigia;Occhiali/Lenti a contatto;Cuscino/Coperta;Chitarra/Violino;Telecomando/Joystick;Computer/Tablet;Candela/Torcia;Scopa/Aspirapolvere;Forno/Microonde;Spazzolino/Pettine;Sciarpa/Cravatta;Anello/Bracciale;Coltello/Forbici;Doccia/Vasca;Martello/Cacciavite;Cuffie/Cassa;Libro/Giornale;Profumo/Deodorante;Ventilatore/Condizionatore;Portafoglio/Borsa;Lampadina/Lampadario'),
+'Luoghi':P('Mare/Piscina;Montagna/Collina;Cinema/Teatro;Ospedale/Farmacia;Aeroporto/Stazione;Scuola/Università;Hotel/Campeggio;Palestra/Piscina;Supermercato/Mercato;Biblioteca/Libreria;Chiesa/Museo;Bar/Pasticceria;Castello/Palazzo;Isola/Penisola;Lago/Fiume;Roma/Napoli;Milano/Torino;Parigi/Londra;Spagna/Portogallo;Colosseo/Arena di Verona;Luna park/Circo;Zoo/Acquario;Vesuvio/Etna;Ascensore/Scala mobile;Deserto/Spiaggia;Cantina/Soffitta;Bosco/Giungla'),
+'Animali':P('Cane/Lupo;Gatto/Tigre;Cavallo/Asino;Squalo/Delfino;Ape/Vespa;Rana/Rospo;Coniglio/Criceto;Leone/Leopardo;Gallina/Anatra;Mucca/Toro;Pecora/Capra;Serpente/Lucertola;Aquila/Gufo;Topo/Scoiattolo;Pinguino/Foca;Farfalla/Libellula;Polpo/Calamaro;Tartaruga/Lumaca;Gorilla/Scimpanzé;Zanzara/Mosca;Coccodrillo/Dinosauro;Granchio/Aragosta;Orso/Panda;Trota/Salmone'),
+'Persone e lavori':P('Medico/Infermiere;Avvocato/Giudice;Cuoco/Cameriere;Professore/Preside;Pompiere/Bagnino;Idraulico/Elettricista;Attore/Regista;Parrucchiere/Estetista;Pilota/Autista;Astronauta/Sommozzatore;Re/Presidente;Prete/Suora;Nonna/Zia;Vicino di casa/Coinquilino;Babysitter/Maestra;Pirata/Ladro;Mago/Illusionista;Vampiro/Zombie;Fata/Strega;Angelo/Fantasma;Arbitro/Allenatore;Influencer/Modella;Contadino/Giardiniere;Muratore/Architetto'),
+'Personaggi famosi':P('Totti/Del Piero;Messi/Maradona;Cristiano Ronaldo/Ibrahimović;Leonardo da Vinci/Michelangelo;Giulio Cesare/Napoleone;Dante/Manzoni;Einstein/Newton;Cleopatra/Regina Elisabetta;Mozart/Beethoven;Garibaldi/Cristoforo Colombo;Vasco Rossi/Ligabue;Pino Daniele/Lucio Dalla;Totò/Troisi;Babbo Natale/Befana;Valentino Rossi/Schumacher;Federer/Sinner;Laura Pausini/Giorgia;Van Gogh/Picasso;Galileo/Archimede;Achille/Ercole;Bonolis/Gerry Scotti;Biancaneve/Cenerentola;Marilyn Monroe/Sophia Loren;Elvis/Michael Jackson'),
+'Sport e tempo libero':P('Calcio/Calcetto;Tennis/Padel;Basket/Pallavolo;Sci/Snowboard;Corsa/Camminata;Nuoto/Pallanuoto;Boxe/Karate;Briscola/Scopa;Scacchi/Dama;Pesca/Caccia;Yoga/Pilates;Surf/Windsurf;Bicicletta/Monopattino;Moto/Motorino;Poker/Blackjack;Monopoly/Risiko;Rigore/Punizione;Fantacalcio/Schedina;Serie TV/Film;Podcast/Radio;Ballo/Ginnastica;Freccette/Bowling;Golf/Biliardo;Formula 1/MotoGP;Puzzle/Cruciverba'),
+'Natale':P('Panettone/Pandoro;Albero di Natale/Presepe;Tombola/Lotteria;Capodanno/Ferragosto;Struffoli/Torrone;Renna/Cervo;Slitta/Carrozza;Neve/Ghiaccio;Cenone/Pranzo di Natale;Regalo/Sorpresa;Fuochi d\'artificio/Petardi;Lenticchie/Cotechino;Calza/Pacco regalo;Pupazzo di neve/Spaventapasseri;Stella cometa/Luna;Vigilia/Epifania;Camino/Stufa;Zampogna/Flauto;Capitone/Baccalà;Calendario dell\'Avvento/Uovo di Pasqua')
+};
+const KEY='impostore-v1',MINE='Le vostre parole',PT={c:2,i:6,s:10},ROLE={c:'Civile',i:'Impostore',s:'Spia'};
+const app=document.getElementById('app'),dlg=document.getElementById('dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>{const a=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={scr:'home',nid:6,pl:[1,2,3,4,5].map(id=>({id,n:'',pt:0})),imp:1,spy:1,auto:true,cats:Object.keys(WORDS),mine:'',used:[],giri:1,time:0,vote:'mano',knows:false,hint:false,games:0,g:null};
+let sel=null,seen=false,tick=0;
+
+/* Personaggi */
+const SK=['#f6c79b','#c98554','#ffdcc0','#8d5534','#e8a878'],HA=['#22092e','#7a2d12','#e9a21b','#4a2b22','#b8391f'],SH=['#3f7de0','#ffd03b','#ff8fb0','#8b5bd6','#38b6c2','#ff9838','#fff1e4'];
+const face=(i,r)=>{const s=SK[i%5],h=HA[(i*3+1)%5],b=r==='i'?'#22092e':r==='s'?'#6b5a7a':SH[i%7],v=i%4;
+return `<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M6 110C6 84 26 76 50 76s44 8 44 34z" fill="${b}"/><path d="M68 79c17 4 26 13 26 31H76z" fill="#22092e" opacity=".18"/><path d="M40 62h20v16a10 9 0 0 1-20 0z" fill="${s}"/><path d="M40 68c8 6 14 6 20 1v5c-7 4-14 3-20-1z" fill="#22092e" opacity=".22"/>`
++(v===1&&r!=='s'?`<path d="M22 44C20 8 80 8 78 44l3 32c-8 4-14 2-16-2H35c-3 5-10 5-16 2z" fill="${h}"/>`:'')
++`<circle cx="26" cy="46" r="6" fill="${s}"/><circle cx="74" cy="46" r="6" fill="${s}"/><path d="M27 38c0-34 46-34 46 0v10c0 30-46 30-46 0z" fill="${s}"/>`
++(r==='s'?`<path d="M30 24C32 2 68 2 70 24z" fill="#4c3b5c"/><path d="M29 20h42v7H29z" fill="#ffd03b"/><path d="M14 29c12-7 60-7 72 0-10 6-62 6-72 0z" fill="#4c3b5c"/>`
+:v===0?`<path d="M25 38C22 6 78 4 75 38 68 34 66 26 62 24 50 32 34 28 25 38z" fill="${h}"/>`:v===1?`<path d="M26 40C26 10 74 10 74 40 62 36 54 28 50 20 46 30 38 37 26 40z" fill="${h}"/>`:v===2?`<g fill="${h}"><circle cx="30" cy="24" r="10"/><circle cx="43" cy="15" r="11"/><circle cx="58" cy="15" r="11"/><circle cx="70" cy="24" r="10"/><path d="M28 24h44v6H28z"/></g>`:`<path d="M26 32C28 8 72 8 74 32z" fill="${SH[[0,1,2,3,4,5][(i+3)%6]]}"/><path d="M24 29h52v7H24z" fill="#22092e"/>`)
++(r==='i'?`<path d="M23 38c9-5 19-3 27 1 8-4 18-6 27-1 1 13-7 19-14 18-6-1-10-5-13-9-3 4-7 8-13 9-7 1-15-5-14-18z" fill="#22092e"/><path d="M32 45q7-6 12 2-7 5-12-2zM68 45q-7-6-12 2 7 5 12-2z" fill="#ffd03b"/><path d="M41 60q10 7 19-3" fill="none" stroke="#22092e" stroke-width="3" stroke-linecap="round"/>`
+:r==='s'?`<path d="M29 40h19v6a9 8 0 0 1-19 0zM52 40h19v6a9 8 0 0 1-19 0zM46 40h8v3h-8z" fill="#22092e"/><path d="M33 42l6 0-5 7z" fill="#fff1e4" opacity=".7"/><path d="M44 61h12" stroke="#22092e" stroke-width="3" stroke-linecap="round"/>`
+:`<circle cx="40" cy="44" r="3.4" fill="#22092e"/><circle cx="60" cy="44" r="3.4" fill="#22092e"/><path d="${v===2?'M43 58h14':'M41 56q9 9 18 0'}" fill="none" stroke="#22092e" stroke-width="3" stroke-linecap="round"/>`)+'</svg>'};
+
+/* Regole */
+const nameOf=p=>{const k=S.pl.indexOf(p),own=x=>x.n.trim()||'Giocatore '+(S.pl.indexOf(x)+1),n=own(p),d=S.pl.slice(0,k).filter(x=>own(x).toLowerCase()===n.toLowerCase()).length;return d?`${n} (${d+1})`:n};
+const by=id=>S.g.ps.find(p=>p.id===id),alive=()=>S.g.ps.filter(p=>!p.out);
+const maxBad=()=>S.pl.length-2;
+const balance=()=>{const n=S.pl.length;if(S.auto){S.imp=n>9?2:1;S.spy=n<4?0:n<7?1:n<13?2:3}
+ S.imp=Math.min(S.imp,maxBad());S.spy=Math.min(S.spy,maxBad()-S.imp);if(S.imp+S.spy<1)S.imp=1};
+const mine=()=>S.mine.split('\n').map(l=>l.split('/').map(x=>x.trim())).filter(a=>a.length===2&&a[0]&&a[1]&&norm(a[0])!==norm(a[1]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\s*(il|lo|la|i|gli|le|un|uno|una)\s+|^\s*(l|un)['’]\s*/,'').replace(/[^a-z0-9]/g,'');
+const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,r[j]+1,r[j-1]+(a[i-1]!==b[j-1]));r=q}return r[b.length]};
+const right=(t,w,o)=>{t=norm(t);w=norm(w);o=norm(o);return !!t&&(t===w||(t!==o&&w.length>4&&dist(t,w)<2&&dist(t,o)>dist(t,w)))};
+const pool=()=>S.cats.flatMap(c=>(c===MINE?mine():WORDS[c]||[]).map(w=>({c,w})));
+const start=()=>{balance();let all=pool();if(!all.length)return say('Mancano le parole','Scegli almeno una categoria, oppure scrivi le vostre coppie.');
+ let free=all.filter(x=>!S.used.includes(x.w.join('/')));if(!free.length){S.used=S.used.filter(u=>!all.some(x=>x.w.join('/')===u));free=all}
+ const k=free[rnd(free.length)],w=mix(k.w);S.used.push(k.w.join('/'));
+ const roles=mix([...Array(S.imp).fill('i'),...Array(S.spy).fill('s'),...Array(S.pl.length-S.imp-S.spy).fill('c')]);
+ const ps=S.pl.map((p,i)=>({id:p.id,f:i,n:nameOf(p),r:roles[i],out:0}));
+ const ok=ps.filter(p=>p.r!=='i');
+ S.g={ps,w:w[0],sw:w[1],cat:k.c,k:0,round:1,first:ok[rnd(ok.length)].id,t:0,votes:[],cand:null,out:null,win:null,end:0};go('reveal')};
+const order=()=>{const a=alive(),g=S.g.ps,s=g.findIndex(p=>p.id===S.g.first);return [...g.slice(s),...g.slice(0,s)].filter(p=>a.includes(p))};
+const nextRound=()=>{const g=S.g,i=g.ps.findIndex(p=>p.id===g.first),r=[...g.ps.slice(i+1),...g.ps.slice(0,i+1)].find(p=>!p.out);g.first=r.id;g.round++;g.t=0;g.cand=null;g.out=null;go('talk')};
+const toVote=()=>{const g=S.g;g.votes=[];g.cand=null;g.end=S.time?Date.now()+S.time*6e4:0;go(S.vote==='mano'||S.time?'vote':'secret')};
+const finish=(win,ids)=>{const g=S.g;if(g.win)return;g.win=win;g.gain={};for(const id of ids){const v=PT[by(id).r];g.gain[id]=v;const p=S.pl.find(x=>x.id===id);if(p)p.pt+=v}S.games++;go('end')};
+const check=()=>{const a=alive(),bad=a.filter(p=>p.r!=='c');
+ if(!bad.length)return finish('c',S.g.ps.filter(p=>p.r==='c').map(p=>p.id));
+ if(a.length-bad.length<=1)return finish(bad.every(p=>p.r==='i')?'i':bad.every(p=>p.r==='s')?'s':'is',bad.map(p=>p.id));nextRound()};
+const kick=id=>{const p=by(id);p.out=S.g.round;S.g.out=id;go('out')};
+const count=()=>{const m={};for(const v of S.g.votes)m[v]=(m[v]||0)+1;return Object.entries(m).map(([id,n])=>({id:+id,n})).sort((a,b)=>b.n-a.n)};
+const endSecret=()=>{const g=S.g,c=count(),top=c.filter(x=>x.n===c[0].n);if(top.length===1)return kick(top[0].id);
+ g.tied=top.map(x=>x.id);g.tie2=!!g.cand;go('tie')};
+
+/* Schermate */
+const num=(k,v,l,h)=>`<div class="num"><button data-a="dec" data-k="${k}" aria-label="Meno ${l}" ${S[k]<=0||S.imp+S.spy<=1?'disabled':''}>−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Più ${l}" ${S.imp+S.spy>=maxBad()?'disabled':''}>+</button></div>`;
+const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-a="seg" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div>`;
+const opt=(t,d,k,o)=>`<div class="opt"><div><b>${t}</b>${d?`<br><small>${d}</small>`:''}</div>${seg(k,o)}</div>`;
+const top=(l)=>`<div class="top"><span>${l}</span><span><button class="link" data-a="rules">Regole</button><button class="link" data-a="quit">Esci</button></span></div>`;
+const grid=ps=>`<div class="grid">${ps.map(p=>`<button data-a="pick" data-id="${p.id}" aria-pressed="${sel===p.id}">${face(p.f)}${esc(p.n)}</button>`).join('')}</div>`;
+const table=()=>{const a=S.pl.map((p,i)=>({p,i})).sort((x,y)=>y.p.pt-x.p.pt);return `<div class="panel"><h3>Classifica dopo ${S.games} ${S.games===1?'partita':'partite'}</h3>${a.map(({p,i})=>`<div class="res">${face(i)}<b>${esc(nameOf(p))}</b><b>${p.pt} pt</b></div>`).join('')}</div>`};
+const V={
+home:()=>{balance();const m=mine().length;return `<header class="hero"><div class="top"><span>Un telefono, da 3 a 20 giocatori</span><button class="link" data-a="rules">Regole</button></div><h1>L'impostore</h1><p>Una parola segreta per tutti. La spia ne ha una simile, l'impostore non ne ha.</p><div class="crowd">${face(0)}${face(1)}${face(2,'i')}${face(6)}${face(4,'s')}</div></header>
+<div class="set"><section class="panel"><h3>${S.pl.length} giocatori, in ordine di posto</h3>${S.pl.map((p,i)=>`<div class="pl">${face(i)}<input type="text" id="n${p.id}" data-id="${p.id}" maxlength="18" autocomplete="off" aria-label="Nome giocatore ${i+1}" placeholder="Giocatore ${i+1}" value="${esc(p.n)}"><button class="x" data-a="del" data-id="${p.id}" aria-label="Togli giocatore ${i+1}" ${S.pl.length<4?'disabled':''}>×</button></div>`).join('')}<button data-a="add" ${S.pl.length>19?'disabled':''}>Aggiungi giocatore</button></section>
+<section class="panel"><h3>Ruoli</h3><div class="row"><div><b>Impostori</b><small>Non hanno la parola</small></div>${num('imp',S.imp,'impostori')}</div><div class="row"><div><b>Spie</b><small>Hanno una parola simile</small></div>${num('spy',S.spy,'spie')}</div><div class="row"><div><b>Civili</b><small>Hanno tutti la stessa parola</small></div><b style="width:128px;text-align:center;font-size:20px">${S.pl.length-S.imp-S.spy}</b></div>${S.pl.length<4?'<p><small>In 3 c\'è posto per un solo infiltrato: per averli entrambi serve il quarto.</small></p>':''}${S.auto?'':'<button data-a="auto">Usa i ruoli consigliati</button>'}</section>
+<section class="panel"><h3>Parole</h3><div class="chips">${[...Object.keys(WORDS),MINE].map(c=>`<button data-a="cat" data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}${c===MINE&&m?` (${m})`:''}</button>`).join('')}</div>${S.cats.includes(MINE)?`<label class="opt" for="mine"><b>Una coppia per riga, separata da /</b><textarea id="mine" rows="4" placeholder="Prof di fisica/Prof di geometria">${esc(S.mine)}</textarea></label>`:''}</section>
+<section class="panel"><h3>Partita</h3>${opt('Giri di parole prima del voto','','giri',[[1,'1'],[2,'2'],[3,'3']])}${opt('Votazione','Segreta: il telefono gira e ognuno vota da solo','vote',[['mano','A voce'],['seg','Segreta']])}${opt('Tempo per discutere','','time',[[0,'Libero'],[1,'1 min'],[2,'2 min'],[3,'3 min']])}${opt('La spia sa di essere la spia','Se no, deve capirlo dalle parole degli altri','knows',[[false,'No'],[true,'Sì']])}${opt("L'impostore vede la categoria",'','hint',[[false,'No'],[true,'Sì']])}</section></div>
+<button class="go" data-a="start">Distribuisci le parole</button><div class="top" style="justify-content:center;flex-wrap:wrap"><button class="link" data-a="share">Manda il gioco agli amici</button>${installed()?'':'<button class="link" data-a="install">Installa sul telefono</button>'}</div>${S.games?table()+'<button class="link" data-a="zero">Azzera la classifica</button>':''}`},
+reveal:()=>{const g=S.g,p=g.ps[g.k],n=g.ps[g.k+1];return `${top(`Carta ${g.k+1} di ${g.ps.length}`)}<section class="play c"><h2>Passa a ${esc(p.n)}</h2><div id="carta" role="button" tabindex="0" aria-label="Tieni premuto per vedere la tua carta"></div><p>Guardala da solo. Appena alzi il dito si copre.</p><button class="go" data-a="nextcard" ${seen?'':'disabled'}>${n?'Vista, passa a '+esc(n.n):'Vista, si comincia'}</button></section>`},
+peek:()=>`${top('Ripasso della parola')}<section class="play c"><h2>Solo per ${esc(by(S.g.peek).n)}</h2><div id="carta" role="button" tabindex="0" aria-label="Tieni premuto per vedere la tua carta"></div><button class="go" data-a="unpeek">Torna alla partita</button></section>`,
+talk:()=>{const g=S.g,o=order(),i=g.t%o.length,p=o[i],last=g.t===o.length*S.giri-1,n=o[(i+1)%o.length];return `${top(`Turno ${g.round}${S.giri>1?`, giro ${Math.floor(g.t/o.length)+1} di ${S.giri}`:''}`)}<section class="play c"><div class="who">${face(p.f)}</div><div><p>Dice una parola</p><h2>${esc(p.n)}</h2></div><ol class="seq">${o.map((x,j)=>`<li class="${j<i?'done':j===i?'now':''}">${esc(x.n)}</li>`).join('')}</ol><button class="go" data-a="said">${last?'Fatto, si vota':'Fatto, tocca a '+esc(n.n)}</button>${g.t?'<button class="link" data-a="back">Torna indietro</button>':''}<button class="link" data-a="forgot">Ho dimenticato la mia parola</button></section>`},
+vote:()=>{const h=S.vote==='mano';return `${top('Turno '+S.g.round+', votazione')}<section class="play c">${S.g.end?'<p class="big time" id="time" role="timer"></p>':''}<h2>${h?'Chi eliminate?':'Discutete'}</h2>${h?`<p>Discutete, contate i voti e toccate il più votato.</p>${grid(alive())}<button class="go" data-a="kick" ${sel?'':'disabled'}>${sel?'Elimina '+esc(by(sel).n):'Scegli chi esce'}</button><button class="link" data-a="none">Pareggio, non esce nessuno</button>`:`<div class="who">${face(2)}</div><p>Chi vi sembra strano? Poi il telefono gira per il voto segreto.</p><button class="go" data-a="tosecret">Si vota</button>`}</section>`},
+secret:()=>{const g=S.g,a=alive(),p=a[g.votes.length],c=a.filter(x=>x!==p&&(!g.cand||g.cand.includes(x.id)));return `${top(`${g.cand?'Spareggio':'Voto segreto'}, ${g.votes.length+1} di ${a.length}`)}<section class="play c">${g.open?`<h2>${esc(p.n)}, chi elimini?</h2>${grid(c)}<button class="go" data-a="cast" ${sel?'':'disabled'}>${sel?'Vota '+esc(by(sel).n):'Scegli un nome'}</button>`:`<div class="who">${face(p.f)}</div><h2>Passa a ${esc(p.n)}</h2><p>Il voto resta segreto: alla fine si vede solo il conteggio.</p><button class="go" data-a="open">Sono ${esc(p.n)}, voto</button>`}</section>`},
+tie:()=>{const g=S.g;return `${top('Turno '+g.round)}<section class="play c"><h2>Pareggio</h2>${bars()}<p>${g.tie2?'Ancora pari: questo turno non esce nessuno.':'Ognuno dei pari dice un\'altra parola, poi si rivota solo tra loro.'}</p><button class="go" data-a="${g.tie2?'none':'runoff'}">${g.tie2?'Prossimo turno':'Vai allo spareggio'}</button></section>`},
+out:()=>{const g=S.g,p=by(g.out);return `${top('Turno '+g.round)}<section class="play c"><div class="who">${face(p.f,p.r)}</div><h2>${esc(p.n)} era ${p.r==='c'?'un civile':p.r==='i'?"l'impostore":'la spia'}</h2>${S.vote==='seg'?bars():''}<p>${p.r==='c'?'Avete eliminato uno dei vostri.':p.r==='i'?'Ha ancora una possibilità: se indovina la parola dei civili, vince.':'Aveva una parola diversa. Non ditela ad alta voce, la partita può continuare.'}</p><button class="go" data-a="${p.r==='i'?'toguess':'check'}">${p.r==='i'?'Prova a indovinare':'Continua'}</button></section>`},
+guess:()=>{const g=S.g,p=by(g.out);return g.miss?`${top('Ultima possibilità')}<section class="play c"><div class="who">${face(p.f,'i')}</div><h2>Sbagliato</h2><p>«${esc(g.miss)}» non è la parola dei civili. ${esc(p.n)} è fuori.</p><button class="go" data-a="check">Continua</button></section>`:`${top('Ultima possibilità')}<section class="play c"><div class="who">${face(p.f,'i')}</div><h2>${esc(p.n)}, qual è la parola?</h2><p>Hai un solo tentativo.</p><input type="text" id="guess" autocomplete="off" maxlength="40" aria-label="La parola dei civili"><button class="go" data-a="guess">Conferma la parola</button></section>`},
+end:()=>{const g=S.g,w=g.win,t={c:'Vincono i civili',i:S.imp>1?'Vincono gli impostori':"Vince l'impostore",s:S.spy>1?'Vincono le spie':'Vince la spia',is:'Vincono gli infiltrati'}[w],f=w==='c'?'c':w==='s'?'s':'i',st=Object.keys(g.gain).map(Number).map(by).find(p=>p.r===f);return `<div class="top"><span>Fine partita</span><button class="link" data-a="rules">Regole</button></div><section class="play c"><div class="who">${face(st.f,f)}</div><h2>${t}</h2>${g.hit?`<p>${esc(by(g.out).n)} ha indovinato la parola.</p>`:''}<div class="words"><div>Civili<b>${esc(g.w)}</b></div><div>${S.spy?'Spia':'Parola simile'}<b>${esc(g.sw)}</b></div></div><div class="panel" style="text-align:left"><h3>Chi era chi</h3>${g.ps.map(p=>`<div class="res">${face(p.f,p.r)}<div><b>${esc(p.n)}</b><small>${ROLE[p.r]}${p.out?', fuori al turno '+p.out:''}</small></div><b>${g.gain[p.id]?'+'+g.gain[p.id]:''}</b></div>`).join('')}</div><div style="text-align:left">${table()}</div><button class="go" data-a="start">Gioca ancora</button><button class="link" data-a="home">Cambia giocatori o impostazioni</button></section>`}
+};
+const bars=()=>{const c=count();return `<div class="panel" style="text-align:left">${c.map(x=>`<div class="bar"><span>${esc(by(x.id).n)}</span><span><i style="width:${x.n/c[0].n*100}%"></i></span><span>${x.n}</span></div>`).join('')}</div>`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const draw=()=>{app.innerHTML=V[S.scr]();const c=document.getElementById('carta');if(c)cover(c);clearInterval(tick);if(S.scr==='vote'&&S.g.end){const f=()=>{const e=document.getElementById('time'),s=Math.max(0,Math.ceil((S.g.end-Date.now())/1e3));e.textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Tempo scaduto';if(!s)clearInterval(tick)};tick=setInterval(f,250);f()}save()};
+const go=s=>{S.scr=s;sel=null;seen=false;draw();scrollTo(0,0);awake()};
+/* La carta scoperta ha lo stesso aspetto per tutti, così da lontano non si capisce il ruolo. */
+const cover=c=>{c.classList.remove('on');c.innerHTML=face(3)+'<b>Tieni premuto per scoprire</b>'};
+const uncover=c=>{const g=S.g,p=S.scr==='peek'?by(g.peek):g.ps[g.k],i=p.r==='i',s=p.r==='s'&&S.knows;c.classList.add('on');
+ c.innerHTML=`<b>${i?'Non hai la parola':s?'Sei la spia, la tua parola è':'La tua parola è'}</b><span class="big">${i?"Sei l'impostore":esc(p.r==='s'?g.sw:g.w)}</span><span>${i?(S.hint?'Categoria: '+esc(g.cat):'Ascolta, bluffa e indovina'):'Non farti scoprire'}</span>`;
+ seen=true};
+const hide=()=>{const c=document.getElementById('carta');if(c&&c.classList.contains('on')){cover(c);const b=app.querySelector('[data-a=nextcard]');if(b)b.disabled=false}};
+const say=(t,b,btn='')=>{dlg.innerHTML=`<h2>${t}</h2>${b.startsWith('<')?b:`<p>${b}</p>`}${btn}<button data-a="close">${btn?'Annulla':'Chiudi'}</button>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let prompt=null;
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e});
+addEventListener('appinstalled',()=>{prompt=null;if(S.scr==='home')draw()});
+/* Tiene acceso lo schermo durante la partita, dove il telefono lo permette. */
+let lock=null;
+const awake=async()=>{try{if(S.g&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');else if(!S.g&&lock){await lock.release();lock=null}}catch{}};
+document.addEventListener('visibilitychange',awake);
+const A={
+async share(){const url=location.href.split(/[?#]/)[0];if(navigator.share){try{await navigator.share({title:"L'impostore",text:"Giochiamo all'impostore?",url})}catch{}return}
+ try{await navigator.clipboard.writeText(url);say('Link copiato','Incollalo nella chat del gruppo.')}catch{say('Copia il link',esc(url))}},
+async install(){if(prompt){const p=prompt;prompt=null;p.prompt();return}
+ say('Installa sul telefono',"<div><p><b>iPhone.</b> Apri il link in Safari, tocca Condividi, poi «Aggiungi alla schermata Home».</p><p><b>Android.</b> Apri il link in Chrome, tocca i tre puntini, poi «Installa app» o «Aggiungi a schermata Home».</p><p>Poi si gioca anche senza internet.</p></div>")},
+add(){S.pl.push({id:S.nid++,n:'',pt:0});draw();app.querySelector('#n'+(S.nid-1)).focus()},
+del(d){S.pl=S.pl.filter(p=>p.id!=d.id);draw()},
+inc(d){S.auto=false;S[d.k]++;draw()},dec(d){S.auto=false;S[d.k]--;draw()},auto(){S.auto=true;draw()},
+seg(d){S[d.k]=JSON.parse(d.v);draw()},
+cat(d){S.cats=S.cats.includes(d.c)?S.cats.filter(x=>x!==d.c):[...S.cats,d.c];draw()},
+start,home(){S.g=null;go('home')},
+zero(){say('Azzerare la classifica?','I punti di tutti tornano a zero.','<button class="go" data-a="zero2">Azzera i punti</button>')},
+zero2(){dlg.close();S.pl.forEach(p=>p.pt=0);S.games=0;draw()},
+nextcard(){if(++S.g.k<S.g.ps.length)go('reveal');else go('talk')},
+said(){const n=order().length*S.giri;if(++S.g.t>=n){S.g.t=n-1;toVote()}else go('talk')},
+back(){S.g.t--;go('talk')},
+forgot(){say('Chi vuole rivederla?','<div>'+alive().map(p=>`<button data-a="peek" data-id="${p.id}">${esc(p.n)}</button>`).join('')+'</div>')},
+peek(d){dlg.close();S.g.peek=+d.id;go('peek')},unpeek(){go('talk')},
+pick(d){const y=scrollY;sel=+d.id;draw();scrollTo(0,y)},
+kick(){if(sel)kick(sel)},none(){nextRound()},tosecret(){S.g.open=false;go('secret')},
+open(){S.g.open=true;go('secret')},
+cast(){if(!sel)return;S.g.votes.push(sel);S.g.open=false;if(S.g.votes.length>=alive().length)endSecret();else go('secret')},
+runoff(){S.g.cand=S.g.tied;S.g.votes=[];S.g.open=false;go('secret')},
+toguess(){S.g.miss='';go('guess');document.getElementById('guess').focus()},
+guess(){const t=document.getElementById('guess').value.trim();if(!t)return;if(right(t,S.g.w,S.g.sw)){S.g.hit=true;finish('i',[S.g.out])}else{S.g.miss=t;go('guess')}},
+check,
+quit(){say('Uscire dalla partita?','Questa partita si perde. Giocatori e punti restano.','<button class="go" data-a="quit2">Esci dalla partita</button>')},
+quit2(){dlg.close();A.home()},close(){dlg.close()},
+rules(){say('Come si gioca',`<div><p><b>Carte.</b> Il telefono gira: ognuno tiene premuta la carta e legge la sua parola. I civili hanno la stessa, la spia una simile, l'impostore nessuna.</p><p><b>Parole.</b> A turno ognuno dice una sola parola legata alla propria, senza ripetere quelle già dette. L'impostore non è mai il primo a parlare nel primo turno.</p><p><b>Voto.</b> Il più votato esce e si scopre il suo ruolo. Poi si ricomincia con chi resta.</p><p><b>Impostore eliminato.</b> Ha un tentativo per indovinare la parola dei civili: se ci riesce, vince subito.</p><p><b>Chi vince.</b> I civili, se eliminano tutti gli infiltrati. Gli infiltrati ancora in gioco, se resta un solo civile.</p><p><b>Punti.</b> Civile 2, impostore 6, spia 10.</p></div>`)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.id){S.pl.find(p=>p.id==t.dataset.id).n=t.value;save()}else if(t.id==='mine'){S.mine=t.value;save()}});
+app.addEventListener('change',e=>{if(e.target.id==='mine'){const b=app.querySelector(`[data-c="${MINE}"]`),m=mine().length;b.textContent=MINE+(m?` (${m})`:'')}});
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('#carta');if(c&&!e.button)uncover(c)});
+for(const x of ['pointerup','pointercancel','blur'])addEventListener(x,hide);
+document.addEventListener('visibilitychange',hide);
+app.addEventListener('contextmenu',e=>{if(e.target.closest('#carta'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.id==='carta'&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)uncover(e.target)}else if(e.key==='Enter'){if(e.target.id==='guess')A.guess();else if(e.target.dataset?.id&&e.target.tagName==='INPUT'){const a=[...app.querySelectorAll('.pl input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}}});
+addEventListener('keyup',hide);
+const boot=()=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o&&Array.isArray(o.pl)&&V[o.scr])S={...S,...o};draw()};
+boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
